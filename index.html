@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BrowsNES</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0d1117; color: #f0f6fc;
+      font-family: system-ui, -apple-system, sans-serif;
+      overflow: hidden; height: 100vh; width: 100vw;
+    }
+    .screen { display: none; height: 100vh; width: 100vw; padding: 32px 48px; }
+    .screen.active { display: flex; flex-direction: column; }
+
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 24px; border-bottom: 1px solid #30363d; padding-bottom: 16px;
+    }
+    h1 { font-size: 2rem; letter-spacing: 1px; }
+    .status { font-size: 0.95rem; color: #8b949e; display: flex; gap: 14px; align-items: center; }
+    .pill { background: #161b22; border: 1px solid #30363d; padding: 6px 14px; border-radius: 999px; }
+    .pill.ok { border-color: #2ea043; color: #3fb950; }
+
+    #rom-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px;
+      overflow-y: auto; padding: 8px;
+    }
+    .card, button {
+      background: #161b22; color: #f0f6fc; border: 3px solid #30363d;
+      border-radius: 12px; padding: 16px 20px; font-size: 1.05rem;
+      text-align: left; cursor: pointer; transition: transform 0.1s, border-color 0.1s;
+    }
+    .card.focused, button.focused, button:focus {
+      border-color: #58a6ff; background: #1f2937;
+      transform: scale(1.03); outline: none;
+    }
+    .card small { display: block; color: #8b949e; margin-top: 8px; font-size: 0.85rem; }
+
+    .form-box { max-width: 720px; display: flex; flex-direction: column; gap: 12px; }
+    textarea {
+      width: 100%; height: 230px; background: #161b22; color: #f0f6fc;
+      border: 2px solid #30363d; border-radius: 10px; padding: 14px;
+      font-family: monospace; font-size: 0.95rem;
+    }
+    .row { display: flex; gap: 12px; margin-top: 8px; }
+
+    #screen-game { padding: 0; background: #000; align-items: center; justify-content: center; }
+    #nes-canvas {
+      height: 100vh; width: auto; max-width: 100vw; aspect-ratio: 256 / 240;
+      image-rendering: pixelated; background: #000;
+    }
+
+    #pause-overlay {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.82);
+      display: none; align-items: center; justify-content: center; z-index: 20;
+    }
+    #pause-overlay.active { display: flex; }
+    .pause-panel {
+      background: #161b22; border: 2px solid #30363d; border-radius: 16px;
+      padding: 28px 36px; width: 430px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .pause-panel h2 { margin-bottom: 6px; }
+    #toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #1f6feb; color: #fff; padding: 10px 22px; border-radius: 999px;
+      font-size: 1rem; opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 30;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <section id="screen-library" class="screen active">
+    <header>
+      <h1>JioNES</h1>
+      <div class="status">
+        <span id="status-bt" class="pill">BT Controller: Waiting</span>
+        <span id="status-phone" class="pill">Phone Pad: Offline</span>
+        <button id="btn-open-setup">Drive Settings</button>
+      </div>
+    </header>
+    <div id="rom-grid"></div>
+  </section>
+
+  <section id="screen-setup" class="screen">
+    <header><h1>Google Drive Setup (One-Time)</h1></header>
+    <div class="form-box">
+      <p>Paste your JSON credentials once (stored only in this browser):</p>
+      <textarea id="drive-json" placeholder='{
+  "client_id": "...",
+  "client_secret": "...",
+  "refresh_token": "...",
+  "roms_folder_id": "...",
+  "saves_folder_id": "..."
+}'></textarea>
+      <div class="row">
+        <button id="btn-save-config">Save &amp; Load ROMs</button>
+        <button id="btn-cancel-config">Back</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-game" class="screen">
+    <canvas id="nes-canvas" width="256" height="240"></canvas>
+  </section>
+
+  <div id="pause-overlay">
+    <div class="pause-panel">
+      <h2 id="pause-title">Paused</h2>
+      <button data-action="resume">Resume Game</button>
+      <button data-action="save-1">Save State → Drive (Slot 1)</button>
+      <button data-action="load-1">Load State ← Drive (Slot 1)</button>
+      <button data-action="save-2">Save State → Drive (Slot 2)</button>
+      <button data-action="load-2">Load State ← Drive (Slot 2)</button>
+      <button data-action="exit">Close Game (Wipe ROM)</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="https://unpkg.com/jsnes@1.2.1/dist/jsnes.min.js"></script>
+  <script src="./drive.js"></script>
+  <script src="./emulator.js"></script>
+</body>
+</html>
