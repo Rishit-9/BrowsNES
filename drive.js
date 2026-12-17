@@ -1,4 +1,5 @@
 const DRIVE_STORAGE_KEY = "jiones_drive_config_v2";
+const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxoOH3z8l43jLtojCGv3nhYtPp5ucye3vQ_KnIM1zfzq97P3w4VIeXeeEBuTRANmBujAg/exec";
 
 const DriveClient = (() => {
   function getConfig() {
